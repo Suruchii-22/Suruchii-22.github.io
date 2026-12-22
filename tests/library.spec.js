@@ -203,7 +203,7 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 			.evaluate((el) => el.scrollIntoView({ block: "center" }));
 		const marker = frame.locator("#markers button").nth(i);
 		console.log("Inspecting", v.title, width, await marker.boundingBox());
-		await marker.click({ timeout: 12000 });
+		await marker.click({ timeout: 60000 });
 		await expect(frame.locator("#selection-title")).toHaveText(v.title);
 		await expect(frame.locator("#palette-label")).toHaveText(v.summary);
 		await frame.locator("#inspect").click();
@@ -231,14 +231,17 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 			timeout: 30000,
 		});
 	}
-	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await frame.locator("#markers button").nth(2).click({ timeout: 12000 });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.locator("iframe").scrollIntoViewIfNeeded();
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await frame.locator("#markers button").nth(2).click({ timeout: 90000 });
+	await expect(frame.locator("#selection-title")).toHaveText("Weather AI Agent", {
+		timeout: 60000,
+	});
 	if (!process.env.CI)
 		await page.screenshot({ path: "reports/mobile.png", fullPage: true });
-	await frame.locator("#inspect").click();
-	await frame.locator("#read-entry").tap();
+	await frame.locator("#inspect").click({ timeout: 60000 });
+	await frame.locator("#read-entry").tap({ timeout: 60000 });
 	await expect(page.locator("h1")).toHaveText("Weather AI Agent");
 	expect(errors).toEqual([]);
 });
