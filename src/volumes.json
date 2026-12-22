@@ -1,0 +1,114 @@
+[
+	{
+		"id": "engineer",
+		"title": "The Engineer",
+		"note": "Agentic AI & Full-Stack Development",
+		"discipline": "About Suruchi",
+		"deck": "I build software that helps people make decisions, from comparing travel options to understanding weather alerts.",
+		"chapters": ["First principles", "Software design", "Intelligent agents"],
+		"summary": "2027 Graduate",
+		"facts": {
+			"Specialisation": "Agentic AI & Full-Stack Development",
+			"Education": "BCA in Computer Science & Engineering",
+			"University": "University of Lucknow",
+			"Academic score": "8.9/10 CGPA"
+		},
+		"caption": "AI agents and full-stack applications"
+	},
+	{
+		"id": "atlasai",
+		"title": "AtlasAI",
+		"note": "An autonomous AI travel agent.",
+		"discipline": "Agentic AI",
+		"deck": "AtlasAI tracks changes to an itinerary across messages, selects travel tools and asks for approval before making a booking.",
+		"chapters": ["Intent", "Episodic memory", "Human approval"],
+		"summary": "Autonomous AI agent",
+		"facts": {
+			"Architecture": "14-node LangGraph workflow",
+			"Technology": "Python, LangGraph, ChromaDB",
+			"Core capability": "Multi-step AI orchestration",
+			"Key feature": "Human-in-the-loop approval"
+		},
+		"caption": "Flight, hotel and train tools"
+	},
+	{
+		"id": "weather",
+		"title": "Weather AI Agent",
+		"note": "Weather forecasts and rule-based alerts.",
+		"discipline": "Machine learning",
+		"deck": "The agent checks local weather and air quality. Five rules determine alert severity before a language model explains the result.",
+		"chapters": ["Location", "Forecasts", "Alert rules"],
+		"summary": "AI-powered weather intelligence",
+		"facts": {
+			"Architecture": "8-node agent workflow",
+			"Technology": "LangGraph, Pydantic, SQLite",
+			"Coverage": "50,000+ locations",
+			"Testing": "50+ unit tests"
+		},
+		"caption": "Seven-day forecasts and local alerts"
+	},
+	{
+		"id": "full-stack",
+		"title": "Full-Stack Engineering",
+		"note": "Property rentals, travel bookings and food ordering.",
+		"discipline": "Web applications",
+		"deck": "I built interfaces for tenants, travellers and diners, along with tools for landlords and booking administrators.",
+		"chapters": ["Roomble", "YatraYug", "Foodie"],
+		"summary": "Web application development",
+		"facts": {
+			"Frontend": "React, JavaScript, Bootstrap",
+			"Backend": "Django, Node.js, Express",
+			"Databases": "MongoDB, SQLite",
+			"Projects": "Roomble, YatraYug, Foodie"
+		},
+		"caption": "Search, reservations and messaging"
+	},
+	{
+		"id": "computer-science",
+		"title": "Computer Science",
+		"note": "Data structures, algorithms and object-oriented design.",
+		"discipline": "Systems",
+		"deck": "My C++ library system models how students, faculty and librarians share a catalogue while using different permissions.",
+		"chapters": ["Data structures", "Roles and records", "Persistence"],
+		"summary": "Data structures & algorithms",
+		"facts": {
+			"Programming": "C++, Python, C, Java",
+			"Principles": "Object-oriented programming",
+			"Fundamentals": "DBMS, OS, computer networks",
+			"Featured project": "Library Management System"
+		},
+		"caption": "Role-based access to library records"
+	},
+	{
+		"id": "experience",
+		"title": "Experience & Expertise",
+		"note": "Software development and student leadership.",
+		"discipline": "Experience",
+		"deck": "My apprenticeship gave me experience building software with senior developers. At university, I coordinated student events with faculty and volunteers.",
+		"chapters": ["Apprenticeship", "Technical skills", "Leadership"],
+		"summary": "June 2025 – August 2026",
+		"facts": {
+			"Organisation": "DigiCoders Technologies",
+			"Designation": "Python Developer Trainee",
+			"Experience type": "Apprenticeship",
+			"Professional skills": "Leadership, communication, teamwork"
+		},
+		"caption": "Python development and teamwork"
+	},
+	{
+		"id": "contact",
+		"title": "Let’s Connect",
+		"note": "Open to Engineering & Business Development Opportunities",
+		"discipline": "Contact",
+		"deck": "I’m based in India and available for internships and full-time roles. I welcome conversations about software, AI and business development.",
+		"chapters": ["Education", "Opportunities", "Contact"],
+		"summary": "India",
+		"facts": {
+			"Availability": "Open to opportunities",
+			"Employment type": "Internship & full-time",
+			"Technical roles": "SDE, AI/ML, Agentic AI, Full Stack",
+			"Business roles": "Business Development Executive (BDE)"
+		},
+		"caption": "Engineering and business development"
+	}
+]

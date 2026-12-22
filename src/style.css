@@ -1,0 +1,261 @@
+@import "@fontsource-variable/manrope/index.css";
+:root {
+	color-scheme: light;
+	--paper: #fafaf7;
+	--ink: #191a1d;
+	--soft: #585960;
+	--line: #dcdcd7;
+	--accent: #6846d9;
+	--mint: #d4efe3;
+	--lilac: #e4ddfc;
+	--peach: #ffdfc8;
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--paper: #141417;
+	--ink: #f8f8f3;
+	--soft: #bebdc5;
+	--line: #39393e;
+	--accent: #bda7ff;
+	--mint: #173830;
+	--lilac: #302947;
+	--peach: #442b21;
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: auto;
+	width: min(90%, 1240px);
+	color: var(--ink);
+	background: var(--paper);
+	font:
+		16px "Manrope Variable",
+		sans-serif;
+}
+header,
+.intro,
+.controls {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+header {
+	height: 88px;
+	border-bottom: 1px solid var(--line);
+	gap: 10px;
+}
+strong {
+	font-size: 22px;
+	letter-spacing: -1px;
+}
+a {
+	margin-left: auto;
+	margin-right: 14px;
+	color: inherit;
+	font-size: 14px;
+	font-weight: 650;
+	text-decoration: none;
+}
+a:hover,
+#reset:where(:hover) {
+	text-decoration: underline;
+}
+button {
+	font: inherit;
+	font-weight: 700;
+	font-size: 14px;
+	cursor: pointer;
+	color: inherit;
+	border: 0;
+	background: none;
+	min-height: 44px;
+}
+:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 4px;
+}
+#theme {
+	width: 44px;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	line-height: 0;
+}
+#theme:hover {
+	background: var(--line);
+}
+[aria-pressed="false"] .sun,
+[aria-pressed="true"] .moon {
+	display: none;
+}
+.intro {
+	margin: clamp(44px, 7vh, 96px) 0 38px;
+	justify-content: space-between;
+	align-items: end;
+}
+small,
+output {
+	font:
+		600 12px / 1.5 Consolas,
+		monospace;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+:where(.intro) small {
+	color: var(--accent);
+}
+h1 {
+	font-size: clamp(43px, 6.4vw, 92px);
+	line-height: 1.08;
+	letter-spacing: -0.07em;
+	margin: 12px 0 16px;
+	font-weight: 650;
+}
+span {
+	color: var(--accent);
+}
+p {
+	color: var(--soft);
+	margin: 0;
+	line-height: 1.55;
+}
+#play {
+	background: var(--ink);
+	color: var(--paper);
+	padding: 0 22px;
+	border-radius: 30px;
+	white-space: nowrap;
+	height: 48px;
+}
+#play:hover {
+	opacity: 0.85;
+}
+#play:before {
+	content: "";
+	display: inline-block;
+	border: 6px solid transparent;
+	border-left: 10px solid currentColor;
+	border-right: none;
+	margin-right: 10px;
+	vertical-align: -1px;
+}
+#play[data-playing="true"]:before {
+	width: 4px;
+	height: 12px;
+	border: solid currentColor;
+	border-width: 0 3px;
+}
+.gallery {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+}
+.mint {
+	--surface: var(--mint);
+}
+.lilac {
+	--surface: var(--lilac);
+}
+.peach {
+	--surface: var(--peach);
+}
+article {
+	background: var(--surface);
+	border-radius: 20px;
+	padding: 24px 0 28px;
+	min-width: 0;
+}
+article :is(small, h2, p) {
+	margin-inline: 7%;
+}
+article small {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+article small:after {
+	content: "+";
+	font: 20px / 1 monospace;
+}
+.figure {
+	aspect-ratio: 5 / 4;
+	--hairline-plate: var(--surface);
+	--hairline-hi: var(--ink);
+	--hairline-edge: color-mix(in srgb, var(--ink) 87%, var(--surface));
+	--hairline-mid: color-mix(in srgb, var(--ink) 65%, var(--surface));
+	--hairline-lo: color-mix(in srgb, var(--ink) 32%, var(--surface));
+	--hairline-stroke: 1.1;
+}
+h2 {
+	letter-spacing: -0.045em;
+	font-size: 26px;
+	margin-block: 0 4px;
+}
+article p {
+	font-size: 15px;
+	color: inherit;
+}
+.controls {
+	margin: 22px 0 48px;
+	font-size: 14px;
+	font-weight: 650;
+}
+input {
+	width: min(22vw, 200px);
+	height: 44px;
+	accent-color: var(--accent);
+	cursor: pointer;
+	margin: 0;
+}
+output {
+	width: 4ch;
+	letter-spacing: 0;
+}
+#reset {
+	margin-left: auto;
+}
+.controls:has(:disabled) {
+	display: none;
+}
+@media (max-width: 760px) {
+	header {
+		height: 72px;
+	}
+	a {
+		font-size: 12px;
+		margin-right: 0;
+	}
+	strong {
+		font-size: 18px;
+	}
+	.intro {
+		align-items: start;
+		flex-direction: column;
+		margin: 36px 0 24px;
+		gap: 20px;
+	}
+	.gallery {
+		grid-template-columns: 1fr;
+	}
+	main {
+		max-width: 480px;
+		margin: auto;
+	}
+	.controls {
+		gap: 10px;
+	}
+	input {
+		flex: 1;
+	}
+}
+@media (max-width: 360px) {
+	header > svg {
+		display: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.figure,
+	.figure * {
+		pointer-events: none;
+	}
+}

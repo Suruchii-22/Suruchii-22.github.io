@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Lab — Isometric studies</title>
+<link rel="icon" href="/s.svg">
+<link rel="stylesheet" href="/src/style.css">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<header>
+<svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M1 10 16 2l15 8-15 8zm0 6 4-2 11 6 11-6 4 2-15 8zm0 6 4-2 11 6 11-6 4 2-15 8z"/></svg>
+<strong>Form Lab</strong>
+<a href="https://github.com/lucasmarkes/hairline">Hairline on GitHub ↗</a>
+<button type="button" id="theme" aria-label="Dark mode">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+</svg></button>
+</header>
+<main>
+<section aria-labelledby="title">
+<div class="intro">
+<div>
+<small>Isometric studies</small>
+<h1 id="title">Form in motion<span>.</span></h1>
+<p id="hint">Move your pointer across each drawing or play the sequence.</p>
+</div>
+<button type="button" id="play">Play all</button>
+</div>
+<div class="gallery">
+<article class="mint"><small>Fig. 01</small><div class="figure"></div><h2>Terrain</h2><p>Raise a wave of pillars.</p></article>
+<article class="lilac"><small>Fig. 02</small><div class="figure"></div><h2>Layers</h2><p>Pull a window apart.</p></article>
+<article class="peach"><small>Fig. 03</small><div class="figure"></div><h2>Keyboard</h2><p>Press a ripple of keys.</p></article>
+</div>
+<div class="controls">
+<label for="intensity">Intensity</label>
+<input type="range" id="intensity" value="65" min="0" max="100">
+<output for="intensity">65%</output>
+<button type="button" id="reset">Reset</button>
+</div>
+</section>
+</main>
+</body>
+</html>

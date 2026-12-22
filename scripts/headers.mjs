@@ -1,0 +1,75 @@
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const shelfPath = "/landing-pages/complete-shelf-v2.html";
+
+function policies(dir) {
+	const html = readFileSync(join(dir, shelfPath), "utf8").replaceAll(
+		"\r\n",
+		"\n",
+	);
+	const scripts = [
+		...html.matchAll(
+			/<script type="(?:importmap|module)">([\s\S]*?)<\/script>/g,
+		),
+	];
+	if (scripts.length !== 2) throw Error("Unexpected shelf script set");
+	const hashes = scripts.map(
+		([, source]) =>
+			`'sha256-${createHash("sha256").update(source).digest("base64")}'`,
+	);
+	return {
+		"/*": {
+			"Content-Security-Policy": [
+				"default-src 'self'",
+				"base-uri 'none'",
+				"object-src 'none'",
+				"frame-ancestors 'self'",
+				"frame-src 'self'",
+				"form-action 'none'",
+				"connect-src 'self'",
+				"media-src 'none'",
+				"worker-src 'none'",
+				"img-src 'self' data:",
+				"font-src 'self' data:",
+				"style-src 'self' 'unsafe-inline'",
+				"script-src 'self' " + hashes.join(" "),
+			].join("; "),
+			"X-Content-Type-Options": "nosniff",
+			"X-Frame-Options": "SAMEORIGIN",
+			"Referrer-Policy": "strict-origin-when-cross-origin",
+			"Permissions-Policy":
+				"camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+			"Cross-Origin-Opener-Policy": "same-origin",
+			"Cross-Origin-Resource-Policy": "same-origin",
+		},
+		"/assets/*": { "Cache-Control": "public, max-age=31536000, immutable" },
+		"/resume/*": { "Cache-Control": "no-cache" },
+	};
+}
+
+// Netlify merges matching paths. Exercise the same headers in local Vite preview.
+export function portfolioHeaders() {
+	return {
+		name: "portfolio-headers",
+		writeBundle({ dir }) {
+			const lines = Object.entries(policies(dir)).flatMap(([path, headers]) => [
+				path,
+				...Object.entries(headers).map(([key, value]) => `  ${key}: ${value}`),
+			]);
+			writeFileSync(join(dir, "_headers"), lines.join("\n") + "\n");
+		},
+		configurePreviewServer(server) {
+			const rules = policies(server.config.build.outDir);
+			server.middlewares.use((req, res, next) => {
+				for (const [pattern, headers] of Object.entries(rules)) {
+					if (!req.url.startsWith(pattern.slice(0, -1))) continue;
+					for (const [key, value] of Object.entries(headers))
+						res.setHeader(key, value);
+				}
+				next();
+			});
+		},
+	};
+}
