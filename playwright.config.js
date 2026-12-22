@@ -5,7 +5,7 @@ export default defineConfig({
 	expect: { timeout: 15000 },
 	use: {
 		launchOptions: { args: ["--enable-unsafe-swiftshader"] },
-		channel: process.env.CI ? "chromium" : "msedge",
+		channel: process.env.CI ? undefined : "msedge",
 		baseURL: "http://127.0.0.1:4274",
 		reducedMotion: "no-preference",
 		colorScheme: "light",

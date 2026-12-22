@@ -92,6 +92,14 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	page,
 }) => {
 	const errors = [];
+	// Hosted Chromium renders WebGL in software. Keep the CSS viewport and
+	// interaction assertions intact while reducing the test canvas resolution.
+	if (process.env.CI) {
+		test.setTimeout(600000);
+		await page.addInitScript(() => {
+			Object.defineProperty(window, "devicePixelRatio", { value: 0.35 });
+		});
+	}
 	page.on("pageerror", (error) => errors.push(error.message));
 	page.on("console", (m) => {
 		if (m.type() === "error") errors.push(m.text());
@@ -137,7 +145,7 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	);
 	await expect(frame.locator("#markers button")).toHaveCount(7);
 	await page.waitForTimeout(3000);
-	await page.screenshot({ path: "reports/desktop.png" });
+	if (!process.env.CI) await page.screenshot({ path: "reports/desktop.png" });
 	await frame.locator("#next").focus();
 	await page.keyboard.press("ArrowRight");
 	await expect(frame.locator("#selection-title")).toHaveText("AtlasAI");
@@ -163,7 +171,7 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	);
 	await frame.locator("#next-page").click();
 	await expect(frame.locator("#page-counter")).toContainText("02");
-	await page.screenshot({ path: "reports/reading.png" });
+	if (!process.env.CI) await page.screenshot({ path: "reports/reading.png" });
 	await page.keyboard.press("Escape");
 	await expect(frame.locator(".mode-detail")).toHaveCount(0, {
 		timeout: 30000,
@@ -227,7 +235,8 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	await frame.locator("#markers button").nth(2).click({ timeout: 12000 });
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.locator("iframe").scrollIntoViewIfNeeded();
-	await page.screenshot({ path: "reports/mobile.png", fullPage: true });
+	if (!process.env.CI)
+		await page.screenshot({ path: "reports/mobile.png", fullPage: true });
 	await frame.locator("#inspect").click();
 	await frame.locator("#read-entry").tap();
 	await expect(page.locator("h1")).toHaveText("Weather AI Agent");
