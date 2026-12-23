@@ -1,8 +1,15 @@
 import { defineConfig } from "vite";
-import { portfolioHeaders, workerOrigin } from "./scripts/headers.mjs";
+import {
+	portfolioHeaders,
+	workerOrigin,
+	projectsOrigin,
+} from "./scripts/headers.mjs";
 export default defineConfig({
 	plugins: [portfolioHeaders()],
-	define: { "import.meta.env.RESUME_WORKER_ORIGIN": JSON.stringify(workerOrigin) },
+	define: {
+		"import.meta.env.PROJECTS_WORKER_ORIGIN": JSON.stringify(projectsOrigin),
+		"import.meta.env.RESUME_WORKER_ORIGIN": JSON.stringify(workerOrigin),
+	},
 	server: {
 		fs: {
 			// Retain Vite's defaults and keep internal review material off the dev server.

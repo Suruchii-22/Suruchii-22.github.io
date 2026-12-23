@@ -89,6 +89,39 @@ aside a {
 nav {
 	gap: clamp(14px, 3vw, 54px);
 }
+.admin-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 28px;
+}
+.admin-link:is(:hover, :focus-visible) {
+	color: #9f4c29;
+	text-decoration: none;
+}
+.admin-link:is(:hover, :focus-visible) svg {
+	color: var(--copper);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.admin-link, .admin-link svg {
+		transition: color 160ms ease;
+	}
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+	nav:has(.admin-link) {
+		gap: clamp(8px, 4vw - 24px, 20px);
+	}
+}
+@media (min-width: 761px) and (max-width: 799px) {
+ .mast:has(.admin-link) { gap: 8px; }
+ nav:has(.admin-link) { font-size: 13px; }
+}
+@media (max-width: 760px) {
+ .admin-link span {
+		display: none;
+	}
+}
 nav a,
 footer a,
 .actions a,

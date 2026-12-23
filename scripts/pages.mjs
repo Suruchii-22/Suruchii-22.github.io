@@ -17,7 +17,7 @@ for (const file of ["index.html", "studies/index.html", "landing-pages/complete-
 }
 unlinkSync(root + "_headers");
 const licenses = [
-	"react", "react-dom", "scheduler", "@lucasmarkes/hairline",
+	"react", "react-dom", "scheduler", "lucide-react", "@lucasmarkes/hairline",
 	"@designcodeio/threeui", "three", "@fontsource-variable/inter",
 	"@fontsource-variable/manrope",
 ].map(name => name + "\n\n" + read("node_modules/" + name + "/LICENSE"));

@@ -15,10 +15,8 @@ function fixture() {
   };
   const object = new DownloadQuota({ storage });
   const env = {
-    ALLOWED_ORIGIN: site, RESEND_API_KEY: "mock",
-    VERIFIED_SENDER_EMAIL: "sender@example.invalid",
-    CLIENT_HASH_SECRET: crypto.randomUUID(),
-    NOTIFICATION_RECIPIENT: "suruchii.cse@gmail.com",
+    ALLOWED_ORIGIN: site, MAIL_URL: "https://script.google.com/macros/s/mock/exec",
+    MAIL_SECRET: "a".repeat(64), CLIENT_HASH_SECRET: "b".repeat(64),
     QUOTA: {
       idFromName: name => name,
       get: () => ({ fetch: (url, init) => object.fetch(new Request(url, init)) }),
@@ -31,10 +29,10 @@ function fixture() {
       Origin: origin, "Content-Type": type, "CF-Connecting-IP": ip, ...headers,
     }, body: method === "POST" ? body : undefined });
     return handle(request, env, async (target, init) => {
-      assert.equal(target, "https://api.resend.com/emails");
+      assert.equal(target, env.MAIL_URL);
       messages.push(JSON.parse(init.body));
       if (fail) throw Error("simulated outage");
-      return new Response(null, { status: 200 });
+      return new Response("sent:" + messages.at(-1).id);
     });
   }
   return { call, messages, storage, object, env };
@@ -50,7 +48,7 @@ test("preflight and invalid requests never send mail", async () => {
     [{ headers: { "Content-Length": "999" } }, 413],
     [{ body: JSON.stringify({ nonce: crypto.randomUUID(), to: "other@example.invalid" }) }, 400],
   ]) assert.equal((await call(options)).status, status);
-  env.RESEND_API_KEY = "";
+  env.MAIL_SECRET = "";
   assert.equal((await call()).status, 503);
   assert.equal(messages.length, 0);
 });
@@ -65,11 +63,9 @@ test("fixed recipient, server ID, replay and client controls", async () => {
   assert.equal((await call()).status, 429);
   assert.equal(messages.length, 1);
   const [mail] = messages;
-  assert.deepEqual(mail.to, ["suruchii.cse@gmail.com"]);
-  assert.equal(mail.subject, "Portfolio Activity | Resume Downloaded");
-  assert.match(mail.text, /Time: .* IST/);
-  assert.match(mail.text, /Event ID: [a-f0-9-]{36}/);
-  assert.ok(!mail.text.includes(JSON.parse(body).nonce));
+  assert.deepEqual(Object.keys(mail), ["at", "id", "signature"]);
+  assert.match(mail.id, /^[a-f0-9-]{36}$/);
+  assert.notEqual(mail.id, JSON.parse(body).nonce);
   assert.ok(!JSON.stringify([await storage.get(), mail]).includes("192.0.2."));
 });
 
@@ -94,4 +90,33 @@ test("global burst limit, rolling daily ceiling and expiration", async () => {
   for (const row of await storage.get()) row.at -= 86400000;
   await object.alarm();
   assert.equal(await storage.get(), undefined);
+});
+
+import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+test("Apps Script accepts one authenticated fresh event and rejects invalid or replayed mail",async()=>{
+ const {call,env,messages}=fixture();
+ await call();
+ const properties=new Map([["MAIL_SECRET",env.MAIL_SECRET],["NOTIFICATION_RECIPIENT","suruchii.cse@gmail.com"]]);
+ const sent=[];
+ const context=vm.createContext({
+ ContentService:{createTextOutput:text=>text},
+ PropertiesService:{getScriptProperties:()=>({getProperty:k=>properties.get(k),setProperty:(k,v)=>properties.set(k,v)})},
+ LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
+ Utilities:{computeHmacSha256Signature:(value,key)=>createHmac("sha256",key).update(value).digest(),base64Encode:bytes=>bytes.toString("base64"),formatDate:(_,zone)=>zone},
+ MailApp:{sendEmail:(...args)=>sent.push(args)}
+ });
+ vm.runInContext(readFileSync(new URL("./mail/Code.gs",import.meta.url),"utf8"),context);
+ const invoke=msg=>context.doPost({postData:{type:"application/json",contents:JSON.stringify(msg)}});
+ const [msg]=messages;
+ assert.equal(invoke({...msg,at:1}),"denied");
+ assert.equal(invoke({...msg,id:crypto.randomUUID()}),"denied");
+ assert.equal(invoke(msg),"sent:"+msg.id);
+ assert.equal(invoke(msg),"denied");
+ assert.equal(sent.length,1);
+ assert.equal(sent[0][0],properties.get("NOTIFICATION_RECIPIENT"));
+ assert.equal(sent[0][1],"Portfolio Notification | Resume Download Requested");
+ assert.ok(sent[0][2].includes("Time: Asia/Kolkata IST"));
+ assert.ok(sent[0][2].includes(msg.id));
 });

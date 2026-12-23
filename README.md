@@ -20,7 +20,13 @@ Seven books tell the story of my work in agentic AI and full-stack engineering. 
 
 ## Technology stack
 
-React 19, TypeScript, Vite 8 and CSS power the site. ThreeUI Community uses Three.js r165 and WebGL. Hairline provides the interactive SVGs. The optional notification service uses Cloudflare Workers, a Durable Object and Resend.
+React 19, TypeScript, Vite 8 and CSS power the site. ThreeUI Community uses Three.js r165 and WebGL. Hairline provides the interactive SVGs. The backend uses Cloudflare Workers, D1, a SQLite-backed Durable Object and Google Apps Script MailApp.
+
+## Project management and alerts
+
+The separate owner dashboard uses Google sign-in, server-side sessions and private project backups. Once activated, the Lucide shield opens the login page. Publishing updates the relevant project volume when it is next opened. Only published records appear in the public API.
+
+The optional download handler sends a random event ID to a rate-limited Worker. Signed requests go to MailApp. The PDF downloads independently, even when email is unavailable.
 
 ## System architecture
 
@@ -33,8 +39,11 @@ flowchart LR
   R --> D[Resume download]
   D --> PDF[Static PDF]
   D -. Optional async request .-> W[Worker and quota]
-  W -->|Accepted| E[Resend]
+  W -->|Accepted| E[Apps Script MailApp]
   E --> O[Portfolio owner]
+  O -->|Google sign-in| A[Project administration]
+  A --> DB[(D1)]
+  R -. Published projects .-> A
 ```
 
 ## Local development
@@ -51,7 +60,7 @@ Open the URL printed by Vite. Run the following checks before publishing.
 ```sh
 npm run lint
 npm run typecheck
-node --test scripts/check.test.mjs worker/notify.test.mjs
+node --test scripts/check.test.mjs worker/notify.test.mjs admin/admin.test.mjs
 npm test
 npm run build
 ```
@@ -60,10 +69,10 @@ npm run build
 
 Pushes to `main` run [GitHub Actions](https://github.com/Suruchii-22/Suruchii-22.github.io/actions/workflows/deploy.yml). After checks pass, the workflow packages only `dist/` for Pages and verifies the homepage over HTTPS. See [release and recovery](docs/DEPLOYMENT.md).
 
-The [notification Worker](worker/README.md) deploys separately. Without an approved Worker origin the site sends no events. When enabled, an explicit download sends a random request ID. A temporary keyed network identifier limits abuse. No visitor details appear in the email. Direct PDF views bypass the Worker.
+The two Workers deploy separately. Pages enables each integration only after its verified HTTPS origin is configured.
 
 ## Author and credits
 
 **Suruchi** · [GitHub](https://github.com/Suruchii-22) · [LinkedIn](https://www.linkedin.com/in/suruchi-cse27/) · [Email](mailto:suruchii.cse@gmail.com)
 
-The bookshelf adapts Meng To’s [ThreeUI Community](https://github.com/MengTo/threeui) with [Three.js](https://threejs.org/). [Hairline](https://github.com/lucasmarkes/hairline) is by Lucas Marques. See the [ThreeUI license](vendor/threeui/LICENSE), [asset terms](vendor/threeui/ASSET-LICENSES.md), [font notices](vendor/threeui/FONT-LICENSES.md) and [deployed notices](https://suruchii-22.github.io/notices.txt) for third-party terms.
+The bookshelf adapts Meng To’s [ThreeUI Community](https://github.com/MengTo/threeui) with [Three.js](https://threejs.org/). [Hairline](https://github.com/lucasmarkes/hairline) is by Lucas Marques. See the [ThreeUI license](vendor/threeui/LICENSE), [asset terms](vendor/threeui/ASSET-LICENSES.md), [font notices](vendor/threeui/FONT-LICENSES.md), [Lucide](https://lucide.dev/license), [JOSE license](admin/JOSE-LICENSE.txt) and [deployed notices](https://suruchii-22.github.io/notices.txt) for third-party terms.
