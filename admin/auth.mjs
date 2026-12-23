@@ -10,12 +10,13 @@ const hash = async (value) =>
 			await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
 		),
 	);
+const sessionKey = (raw, email) => hash(`${email}|${raw}`);
 const cookie = (name, value, age) =>
 	"__Host-" +
 	name +
 	"=" +
 	value +
-	"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=" +
+	"; Path=/; Secure; HttpOnly; SameSite=None; Partitioned; Max-Age=" +
 	age;
 function read(req, name) {
 	return (
@@ -31,7 +32,7 @@ export function redirect(location, ...cookies) {
 	for (const c of cookies) headers.append("Set-Cookie", c);
 	return new Response(null, { status: 303, headers });
 }
-export async function identity(token, client, nonce, key = keys) {
+export async function identity(token, client, nonce, ownerEmail, key = keys) {
 	const { payload: p } = await jwtVerify(token, key, {
 		algorithms: ["RS256"],
 		issuer: ["accounts.google.com", "https://accounts.google.com"],
@@ -44,7 +45,8 @@ export async function identity(token, client, nonce, key = keys) {
 		(p.azp !== undefined && p.azp !== client) ||
 		p.nonce !== nonce ||
 		p.email_verified !== true ||
-		p.email !== "suruchii.cse@gmail.com" ||
+		!ownerEmail ||
+		p.email !== ownerEmail ||
 		!/^\d{1,64}$/.test(p.sub)
 	)
 		throw Error("Access denied");
@@ -63,10 +65,11 @@ export async function bind(db, sub) {
 export async function login(req, env, url) {
 	const db = env.DB,
 		client_id = env.GOOGLE_CLIENT_ID,
-		redirect_uri = `${env.ADMIN_ORIGIN}/callback`;
+		redirect_uri = "https://suruchii-22.github.io/admin/";
 	const ip = req.headers.get("CF-Connecting-IP");
 	if (
 		!ip ||
+		!env.ADMIN_EMAIL ||
 		!client_id ||
 		!env.GOOGLE_CLIENT_SECRET ||
 		!env.RATE_SECRET ||
@@ -90,7 +93,7 @@ export async function login(req, env, url) {
 		.bind(bucket, now + 600)
 		.first();
 	if (!limit) return deny(429);
-	if (url.pathname === "/login") {
+	if (url.pathname === "/admin") {
 		const state = random(),
 			browser = random(),
 			nonce = random(),
@@ -158,18 +161,19 @@ export async function login(req, env, url) {
 			(await res.json()).id_token,
 			client_id,
 			row.nonce,
+			env.ADMIN_EMAIL,
 		);
 		if (!(await bind(db, sub))) return deny();
 		const token = random();
 		await db.batch([
 			db
 				.prepare("DELETE FROM sessions WHERE token=?")
-				.bind(await hash(read(req, "session"))),
+				.bind(await sessionKey(read(req, "session"), env.ADMIN_EMAIL)),
 			db
 				.prepare(
 					"INSERT INTO sessions VALUES(?,?,?,unixepoch(),unixepoch()+1800)",
 				)
-				.bind(await hash(token), sub, random()),
+				.bind(await sessionKey(token, env.ADMIN_EMAIL), sub, random()),
 		]);
 		return redirect(
 			"/admin",
@@ -180,14 +184,14 @@ export async function login(req, env, url) {
 		return deny();
 	}
 }
-export async function session(req, db) {
+export async function session(req, db, email) {
 	const raw = read(req, "session");
 	if (!/^[\w-]{43}$/.test(raw)) return null;
 	return db
 		.prepare(
 			"UPDATE sessions SET expires=min(issued+28800,unixepoch()+1800) WHERE token=? AND subject=(SELECT subject FROM owner WHERE id=1) AND issued>unixepoch()-28800 AND expires>unixepoch() RETURNING token,csrf,issued",
 		)
-		.bind(await hash(raw))
+		.bind(await sessionKey(raw, email))
 		.first();
 }
 export async function logout(db, s) {

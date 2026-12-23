@@ -51,6 +51,10 @@ export async function fixture() {
 	const env = {
 		DB,
 		ADMIN_ORIGIN: origin,
+		ADMIN_EMAIL: "owner@example.test",
+		GOOGLE_CLIENT_ID: "fixture",
+		GOOGLE_CLIENT_SECRET: "fixture",
+		RATE_SECRET: crypto.randomUUID(),
 		ASSETS: {
 			fetch(url) {
 				const name = new URL(url).pathname.slice(1);
@@ -74,7 +78,11 @@ export async function fixture() {
 		.prepare(
 			"INSERT INTO sessions VALUES(?,'123','guard',unixepoch(),unixepoch()+1800)",
 		)
-		.run(createHash("sha256").update(token).digest("base64url"));
+		.run(
+			createHash("sha256")
+				.update(`${env.ADMIN_EMAIL}|${token}`)
+				.digest("base64url"),
+		);
 	const call = (path, method = "GET", data, headers = {}) =>
 		worker.fetch(
 			new Request(origin + path, {

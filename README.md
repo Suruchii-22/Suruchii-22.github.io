@@ -24,7 +24,7 @@ React 19, TypeScript, Vite 8 and CSS power the site. ThreeUI Community uses Thre
 
 ## Project management and alerts
 
-The separate owner dashboard uses Google sign-in, server-side sessions and private project backups. Once activated, the Lucide shield opens the login page. Publishing updates the relevant project volume when it is next opened. Only published records appear in the public API.
+The Admin shield opens the project studio at `/admin/` once configured. A Cloudflare Worker verifies Google sign-in against the server’s `ADMIN_EMAIL` and the bound Google account ID. Sessions, project editing and backup downloads remain on the Worker. Publishing updates the relevant project volume when it is next opened. Only published records appear in the public API.
 
 The optional download handler sends a random event ID to a rate-limited Worker. Signed requests go to MailApp. The PDF downloads independently, even when email is unavailable.
 
@@ -69,7 +69,7 @@ npm run build
 
 Pushes to `main` run [GitHub Actions](https://github.com/Suruchii-22/Suruchii-22.github.io/actions/workflows/deploy.yml). After checks pass, the workflow packages only `dist/` for Pages and verifies the homepage over HTTPS. See [release and recovery](docs/DEPLOYMENT.md).
 
-The two Workers deploy separately. Pages enables each integration only after its verified HTTPS origin is configured.
+For local Worker development, copy `admin/.env.example` to the ignored `admin/.env`. Store production values in Worker secrets. The two Workers deploy separately. Pages enables each integration only after its verified HTTPS origin is configured.
 
 ## Author and credits
 

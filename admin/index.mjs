@@ -7,8 +7,11 @@ const max = 40;
 const list =
 	"SELECT id,data,version,created,updated FROM projects ORDER BY updated DESC,id LIMIT 41";
 async function body(req, limit) {
+	return JSON.parse(await readBody(req, limit, "application/json"));
+}
+async function readBody(req, limit, type) {
 	if (
-		req.headers.get("Content-Type") !== "application/json" ||
+		req.headers.get("Content-Type") !== type ||
 		Number(req.headers.get("Content-Length")) > limit ||
 		!req.body
 	)
@@ -34,7 +37,7 @@ async function body(req, limit) {
 			}
 			value += decoder.decode(chunk, { stream: true });
 		}
-		return JSON.parse(value + decoder.decode());
+		return value + decoder.decode();
 	} finally {
 		clearTimeout(timer);
 	}
@@ -184,6 +187,17 @@ async function admin(req, db, s, path) {
 	}
 	return deny(404);
 }
+function deniedPage() {
+	return new Response(
+		`<!doctype html><html lang="en"><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Access denied</title><link rel="stylesheet" href="/style.css">
+ <main class="login"><small>Portfolio</small><h1>Access denied</h1>
+ <p>This account or sign-in request could not be verified.</p>
+ <a class="button" href="${site}/" target="_top">Return to Portfolio</a></main></html>`,
+		{ status: 403, headers: { "Content-Type": "text/html; charset=utf-8" } },
+	);
+}
 async function route(req, env) {
 	const url = new URL(req.url),
 		path = url.pathname,
@@ -191,29 +205,47 @@ async function route(req, env) {
 	if (!db || url.protocol !== "https:" || url.origin !== env.ADMIN_ORIGIN)
 		return deny();
 	if (path === "/api/projects") return catalog(req, db, url);
-	if (req.method === "GET" && ["/login", "/callback"].includes(path)) {
+	if (!env.ADMIN_EMAIL) return deny(503);
+	if (path === "/callback") {
+		if (
+			req.method !== "POST" ||
+			req.headers.get("Origin") !== site ||
+			url.search
+		)
+			return deniedPage();
+		try {
+			url.search = new URLSearchParams(
+				await readBody(req, 4096, "application/x-www-form-urlencoded"),
+			).toString();
+		} catch {
+			return deniedPage();
+		}
 		const response = await login(req, env, url);
-		if (response.status !== 403) return response;
-		return new Response(
-			`<!doctype html><html lang="en"><meta charset="utf-8">
- <meta name="viewport" content="width=device-width,initial-scale=1">
- <title>Access denied</title><link rel="stylesheet" href="/style.css">
- <main class="login"><small>Portfolio</small><h1>Access denied</h1>
- <p>This account or sign-in request could not be verified.</p>
- <a class="button" href="${site}/">Return to Portfolio</a></main></html>`,
-			{ status: 403, headers: { "Content-Type": "text/html; charset=utf-8" } },
-		);
+		return response.status === 403 ? deniedPage() : response;
 	}
-	const s = await session(req, db);
+	const s = await session(req, db, env.ADMIN_EMAIL);
 	if (path.startsWith("/api/admin/"))
 		return s ? admin(req, db, s, path.slice(10)) : deny(401);
 	if (req.method !== "GET") return deny(405);
-	if (path === "/") return redirect("/admin");
-	if (path === "/admin" && !s)
+	if (
+		path === "/" ||
+		(path === "/admin" && req.headers.get("Sec-Fetch-Dest") === "document")
+	)
+		return redirect(`${site}/admin/`);
+	if (path === "/admin" && !s) {
+		const challenge = await login(req, env, url);
+		if (challenge.status !== 303) return challenge;
+		const href = challenge.headers.get("Location").replaceAll("&", "&amp;");
 		return new Response(
-			'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio sign in</title><link rel="stylesheet" href="/style.css"><main class="login"><small>Suruchi · Portfolio</small><h1>Project studio</h1><p>Sign in with the owner’s Google account to manage projects.</p><a class="button" href="/login">Sign in with Google</a></main></html>',
-			{ headers: { "Content-Type": "text/html; charset=utf-8" } },
+			`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio sign in</title><link rel="stylesheet" href="/style.css"><main class="login"><small>Suruchi · Portfolio</small><h1>Project studio</h1><p>Sign in with the owner’s Google account to manage projects.</p><a class="button" href="${href}" target="_top">Sign in with Google</a></main></html>`,
+			{
+				headers: {
+					"Content-Type": "text/html; charset=utf-8",
+					"Set-Cookie": challenge.headers.get("Set-Cookie"),
+				},
+			},
 		);
+	}
 	if (path === "/style.css" || (s && ["/admin", "/app.js"].includes(path)))
 		return env.ASSETS.fetch(
 			new URL(path === "/admin" ? "/dashboard.html" : path, url),
@@ -236,13 +268,14 @@ export default {
 		const headers = new Headers(res.headers);
 		if (!headers.has("Access-Control-Allow-Origin"))
 			headers.set("Cache-Control", "private, no-store");
+		const framed = ["/admin", "/callback"].includes(new URL(req.url).pathname);
 		headers.set(
 			"Content-Security-Policy",
 			"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src " +
 				site +
-				"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+				`; frame-ancestors ${framed ? site : "'none'"}; base-uri 'none'; form-action 'none'`,
 		);
-		headers.set("X-Frame-Options", "DENY");
+		if (!framed) headers.set("X-Frame-Options", "DENY");
 		headers.set("X-Content-Type-Options", "nosniff");
 		headers.set("Referrer-Policy", "no-referrer");
 		headers.set("X-Robots-Tag", "noindex, nofollow");

@@ -42,7 +42,7 @@ function Header() {
 				{import.meta.env.PROJECTS_WORKER_ORIGIN && (
 					<a
 						className="admin-link"
-						href={`${import.meta.env.PROJECTS_WORKER_ORIGIN}/admin`}
+						href="/admin/"
 						aria-label="Admin login"
 						title="Admin login"
 						referrerPolicy="no-referrer"

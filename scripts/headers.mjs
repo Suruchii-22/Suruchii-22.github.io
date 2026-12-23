@@ -4,12 +4,30 @@ import { join } from "node:path";
 
 const shelfPath = "/landing-pages/complete-shelf-v2.html";
 export const workerOrigin = process.env.RESUME_WORKER_ORIGIN || "";
-if (workerOrigin && !/^https:\/\/portfolio-resume\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin))
+if (
+	workerOrigin &&
+	!/^https:\/\/portfolio-resume\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin)
+)
 	throw Error("Expected the approved portfolio-resume Worker HTTPS origin");
 
 export const projectsOrigin = process.env.PROJECTS_WORKER_ORIGIN || "";
-if (projectsOrigin && !/^https:\/\/portfolio-admin\.[a-z0-9-]+\.workers\.dev$/.test(projectsOrigin))
- throw Error("Expected the approved project Worker HTTPS origin");
+if (
+	projectsOrigin &&
+	!/^https:\/\/portfolio-admin\.[a-z0-9-]+\.workers\.dev$/.test(projectsOrigin)
+)
+	throw Error("Expected the approved project Worker HTTPS origin");
+
+export function adminPolicy(origin) {
+	return [
+		"default-src 'none'",
+		"base-uri 'none'",
+		"script-src 'self'",
+		"style-src 'self'",
+		"img-src 'self'",
+		"frame-src " + origin,
+		"form-action " + origin,
+	].join("; ");
+}
 
 function policies(dir) {
 	const html = readFileSync(join(dir, shelfPath), "utf8").replaceAll(
@@ -35,7 +53,9 @@ function policies(dir) {
 				"frame-ancestors 'self'",
 				"frame-src 'self'",
 				"form-action 'none'",
-				["connect-src 'self'", workerOrigin, projectsOrigin].filter(Boolean).join(" "),
+				["connect-src 'self'", workerOrigin, projectsOrigin]
+					.filter(Boolean)
+					.join(" "),
 				"media-src 'none'",
 				"worker-src 'none'",
 				"img-src 'self' data:",
@@ -75,6 +95,14 @@ export function portfolioHeaders() {
 					for (const [key, value] of Object.entries(headers))
 						res.setHeader(key, value);
 				}
+				if (
+					projectsOrigin &&
+					req.url.split("?")[0].match(/^\/admin\/(index\.html)?$/)
+				)
+					res.setHeader(
+						"Content-Security-Policy",
+						adminPolicy(projectsOrigin) + "; frame-ancestors 'none'",
+					);
 				next();
 			});
 		},

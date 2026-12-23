@@ -17,7 +17,7 @@ test("signed Google claims and immutable owner binding", async () => {
 	const claims = {
 		iss: "https://accounts.google.com",
 		aud: "client",
-		email: "suruchii.cse@gmail.com",
+		email: "owner@example.test",
 		email_verified: true,
 		nonce: "n",
 		sub: "123",
@@ -29,7 +29,7 @@ test("signed Google claims and immutable owner binding", async () => {
 			.setProtectedHeader({ alg: "RS256" })
 			.sign(privateKey);
 	assert.equal(
-		await identity(await token({}), "client", "n", publicKey),
+		await identity(await token({}), "client", "n", claims.email, publicKey),
 		"123",
 	);
 	for (const bad of [
@@ -41,7 +41,7 @@ test("signed Google claims and immutable owner binding", async () => {
 		{ exp: 1 },
 	]) {
 		const jwt = await token(bad);
-		await assert.rejects(identity(jwt, "client", "n", publicKey));
+		await assert.rejects(identity(jwt, "client", "n", claims.email, publicKey));
 	}
 	const { env } = await fixture();
 	assert.equal(await bind(env.DB, "456"), false);
@@ -155,16 +155,18 @@ test("schema, content, resource and OAuth state checks", async () => {
 		GOOGLE_CLIENT_SECRET: "mock",
 		RATE_SECRET: crypto.randomUUID(),
 	});
-	const headers = { "CF-Connecting-IP": "192.0.2.1" };
-	const start = await call("/login", "GET", undefined, headers);
+	const headers = { "CF-Connecting-IP": "192.0.2.1", Cookie: "" };
+	const start = await call("/admin", "GET", undefined, headers);
 	assert.match(
 		start.headers.get("Set-Cookie"),
-		/Secure; HttpOnly; SameSite=Lax/,
+		/Secure; HttpOnly; SameSite=None; Partitioned/,
 	);
 	assert.equal(
-		new URL(start.headers.get("location")).searchParams.get(
-			"code_challenge_method",
-		),
+		new URL(
+			(await start.text())
+				.match(/href="(https:\/\/accounts[^"]+)"/)[1]
+				.replaceAll("&amp;", "&"),
+		).searchParams.get("code_challenge_method"),
 		"S256",
 	);
 	assert.equal(
@@ -178,8 +180,8 @@ test("schema, content, resource and OAuth state checks", async () => {
 		).status,
 		403,
 	);
-	for (let i = 1; i < 8; i++) await call("/login", "GET", undefined, headers);
-	assert.equal((await call("/login", "GET", undefined, headers)).status, 429);
+	for (let i = 1; i < 8; i++) await call("/admin", "GET", undefined, headers);
+	assert.equal((await call("/admin", "GET", undefined, headers)).status, 429);
 });
 
 test("permanent deletion requires an archive, current version and confirmation", async () => {
@@ -223,4 +225,40 @@ test("denied callback and private audit contain no account credentials", async (
 	const record = sql.prepare("SELECT * FROM project_audit").get();
 	assert.equal(record.action, "insert");
 	assert.ok(!JSON.stringify(record).includes(sample.name));
+});
+
+test("missing or changed ADMIN_EMAIL closes existing sessions", async () => {
+	const { call, env } = await fixture();
+	assert.equal((await call(projects)).status, 200);
+	env.ADMIN_EMAIL = "another@example.test";
+	assert.equal((await call(projects)).status, 401);
+	delete env.ADMIN_EMAIL;
+	assert.equal((await call(projects)).status, 503);
+	assert.equal((await call("/admin")).status, 503);
+});
+
+test("embedded sign-in only accepts bounded callbacks from the portfolio", async () => {
+	const { call } = await fixture();
+	const login = await call("/admin", "GET", undefined, {
+		Cookie: "",
+		"CF-Connecting-IP": "192.0.2.1",
+	});
+	assert.match(
+		login.headers.get("Content-Security-Policy"),
+		/frame-ancestors https:\/\/suruchii-22\.github\.io;/,
+	);
+	assert.match(
+		await login.text(),
+		/redirect_uri=https%3A%2F%2Fsuruchii-22.github.io%2Fadmin%2F/,
+	);
+	for (const [origin, payload] of [
+		["https://other.invalid", "code=x"],
+		["https://suruchii-22.github.io", "x".repeat(4097)],
+	]) {
+		const response = await call("/callback", "POST", payload, {
+			Origin: origin,
+			"Content-Type": "application/x-www-form-urlencoded",
+		});
+		assert.equal(response.status, 403);
+	}
 });
