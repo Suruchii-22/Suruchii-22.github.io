@@ -70,8 +70,8 @@ export const chapters = [
 	<>
 		<h2>Background</h2>
 		<p>
-			I’m a final-year Computer Science & Engineering student at the
-			University of Lucknow, graduating in 2027 and have a CGPA of 8.9/10.
+			I’m a final-year Computer Science & Engineering student at the University
+			of Lucknow, graduating in 2027 and have a CGPA of 8.9/10.
 		</p>
 		<p>
 			I study data structures and algorithms in C++ and build AI agents in
@@ -87,9 +87,9 @@ export const chapters = [
 		<p>
 			I am actively seeking internships and full-time roles in Software
 			Engineering, Artificial Intelligence and Full-Stack Development, as well
-			as Business Development positions. I want to combine
-			technical expertise, analytical thinking, communication and business
-			understanding to meet customer needs and explain technical solutions.
+			as Business Development positions. I want to combine technical expertise,
+			analytical thinking, communication and business understanding to meet
+			customer needs and explain technical solutions.
 		</p>
 		<Resume />
 	</>,
@@ -105,25 +105,7 @@ export const chapters = [
 			LangGraph workflow carries those changes into later hotel and train
 			searches.
 		</p>
-		<ol className="flow" aria-label="AtlasAI conceptual data flow">
-			<li>
-				Streamlit conversation{" "}
-				<span>Travel request and follow-up messages</span>
-			</li>
-			<li>
-				Interpretation{" "}
-				<span>Intent classification and multi-turn travel details</span>
-			</li>
-			<li>
-				Structured planning <span>Single-pass plan with Pydantic v2 data</span>
-			</li>
-			<li>
-				ReAct tool selection <span>Flights · Hotels · Trains</span>
-			</li>
-			<li>
-				Approval boundary <span>Pause before irreversible actions</span>
-			</li>
-		</ol>
+		<AtlasFlow />
 		<h2>Two kinds of memory</h2>
 		<p>
 			MemorySaver checkpoints the current graph state so a conversation can
@@ -225,16 +207,7 @@ export const chapters = [
 			storage from commands, with exception handling for failed operations.
 		</p>
 		<Repo name="Library-Management-System" />
-		<h2>Academic foundations</h2>
-		<p>
-			Data structures and algorithms, algorithm design and analysis, operating
-			systems, database management systems, computer networks, object-oriented
-			programming and theory of computation.
-		</p>
-		<p>
-			Probability and linear algebra underpin my work in machine learning and
-			artificial intelligence.
-		</p>
+		<Foundations />
 	</>,
 	<>
 		<small>June 2025 – August 2026 · Lucknow, India</small>
@@ -302,3 +275,43 @@ export const chapters = [
 		</dl>
 	</>,
 ];
+
+export function AtlasFlow() {
+	return (
+		<ol className="flow" aria-label="AtlasAI conceptual data flow">
+			<li>
+				Streamlit conversation{" "}
+				<span>Travel request and follow-up messages</span>
+			</li>
+			<li>
+				Interpretation{" "}
+				<span>Intent classification and multi-turn travel details</span>
+			</li>
+			<li>
+				Structured planning <span>Single-pass plan with Pydantic v2 data</span>
+			</li>
+			<li>
+				ReAct tool selection <span>Flights · Hotels · Trains</span>
+			</li>
+			<li>
+				Approval boundary <span>Pause before irreversible actions</span>
+			</li>
+		</ol>
+	);
+}
+export function Foundations() {
+	return (
+		<>
+			<h2>Academic foundations</h2>
+			<p>
+				Data structures and algorithms, algorithm design and analysis, operating
+				systems, database management systems, computer networks, object-oriented
+				programming and theory of computation.
+			</p>
+			<p>
+				Probability and linear algebra underpin my work in machine learning and
+				artificial intelligence.
+			</p>
+		</>
+	);
+}

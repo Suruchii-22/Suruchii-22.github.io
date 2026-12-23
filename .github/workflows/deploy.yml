@@ -32,11 +32,15 @@ jobs:
       - run: npm audit --audit-level=moderate
       - run: npm run lint
       - run: npm run typecheck
-      - run: node --test scripts/check.test.mjs worker/notify.test.mjs
+      - run: node --test scripts/check.test.mjs worker/notify.test.mjs admin/admin.test.mjs
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm test
       - run: npm run build
+        env:
+          PROJECTS_WORKER_ORIGIN: ${{ vars.PROJECTS_WORKER_ORIGIN }}
       - run: node scripts/pages.mjs
+        env:
+          PROJECTS_WORKER_ORIGIN: ${{ vars.PROJECTS_WORKER_ORIGIN }}
       - id: digest
         run: echo "homepage=$(sha256sum dist/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

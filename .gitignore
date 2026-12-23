@@ -42,3 +42,11 @@ studies/README.md
 .dev.vars*
 !.dev.vars.example
 .wrangler/
+.wrangler-*/
+*.sqlite*
+*.db
+portfolio-private*.json
+client_secret*.json
+credentials.json
+.clasp.json
+.clasprc.json

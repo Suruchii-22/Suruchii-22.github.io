@@ -8,12 +8,14 @@ import {
 	type ReactNode,
 } from "react";
 import { createRoot } from "react-dom/client";
+import { ShieldCheck } from "lucide-react";
 import "@fontsource-variable/inter";
 import volumes from "./volumes.json";
 import { chapters, Resume } from "./chapters";
 import { HeroName } from "./HeroName";
 import "./library.css";
 
+const Projects = lazy(() => import("./Projects"));
 const Scene = lazy(() => import("./Scene"));
 const Illustration = lazy(() => import("./Illustration"));
 class OptionalMedia extends Component<{ children: ReactNode }> {
@@ -37,6 +39,18 @@ function Header() {
 				<a href="#engineer">About</a>
 				<Resume short />
 				<a href="#contact">Contact</a>
+				{import.meta.env.PROJECTS_WORKER_ORIGIN && (
+					<a
+						className="admin-link"
+						href="/admin/"
+						aria-label="Admin login"
+						title="Admin login"
+						referrerPolicy="no-referrer"
+					>
+						<ShieldCheck size={18} aria-hidden="true" />
+						<span>Admin</span>
+					</a>
+				)}
 			</nav>
 		</header>
 	);
@@ -102,8 +116,18 @@ function Chapter({ index }: { index: number }) {
 				<div>
 					<h1>{volume.title}</h1>
 					<p className="subtitle">{volume.note}</p>
-					<p>{volume.deck}</p>
-					{chapters[index]}
+					{import.meta.env.PROJECTS_WORKER_ORIGIN &&
+					index >= 1 &&
+					index <= 4 ? (
+						<Suspense fallback={<p>{volume.deck}</p>}>
+							<Projects index={index} />
+						</Suspense>
+					) : (
+						<>
+							<p>{volume.deck}</p>
+							{chapters[index]}
+						</>
+					)}
 				</div>
 				<aside>
 					<OptionalMedia>

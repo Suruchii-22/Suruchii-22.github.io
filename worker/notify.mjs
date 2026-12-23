@@ -76,41 +76,22 @@ async function clientKey(ip, secret) {
 }
 
 async function deliver(env, send) {
-  const now = new Date();
-  const timeZone = "Asia/Kolkata";
-  const date = now.toLocaleDateString("en-IN", { timeZone, dateStyle: "long" });
-  const time = now.toLocaleTimeString("en-IN", { timeZone, timeStyle: "medium" });
   const id = crypto.randomUUID();
-  const response = await send("https://api.resend.com/emails", {
-    method: "POST",
-    redirect: "manual",
-    signal: AbortSignal.timeout(5000),
-    headers: {
-      Authorization: "Bearer " + env.RESEND_API_KEY,
-      "Content-Type": "application/json",
-      "Idempotency-Key": id,
-    },
-    body: JSON.stringify({
-      from: env.VERIFIED_SENDER_EMAIL,
-      to: [env.NOTIFICATION_RECIPIENT],
-      subject: "Portfolio Activity | Resume Downloaded",
-      text: `Hello Suruchi,
-
-A visitor has initiated a download of your resume through your portfolio website.
-
-Event: Resume Download Requested
-Date: ${date}
-Time: ${time} IST
-Resume: Suruchi_Resume.pdf
-Source: Portfolio Website
-Event ID: ${id}
-Portfolio URL: ${site}/
-
-This is an automated notification from your portfolio.`,
-    }),
+  const at = Date.now();
+  const signature = await clientKey("resume.v1|" + at + "|" + id, env.MAIL_SECRET);
+  const options = { redirect: "manual", signal: AbortSignal.timeout(7500) };
+  let response = await send(env.MAIL_URL, {
+    ...options, method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ at, id, signature }),
   });
-  await response.body?.cancel();
-  return response.ok;
+  // ContentService redirects once to a one-time URL. Never forward the POST.
+  if ([302,303].includes(response.status)) {
+    const target = new URL(response.headers.get("Location"));
+    await response.body?.cancel();
+    if (target.origin !== "https://script.googleusercontent.com" || target.username || target.password) return false;
+    response = await send(target.href, options);
+  }
+  return response.ok && (await response.text()) === "sent:" + id;
 }
 
 export async function handle(request, env, send = fetch) {
@@ -132,9 +113,9 @@ export async function handle(request, env, send = fetch) {
   const length = request.headers.get("Content-Length");
   if (length !== null && (!/^\d+$/.test(length) || Number(length) > 96)) return reply(413);
   const ip = request.headers.get("CF-Connecting-IP");
-  if (!ip || !env.RESEND_API_KEY || env.CLIENT_HASH_SECRET?.length < 32 || !env.CLIENT_HASH_SECRET ||
-      env.NOTIFICATION_RECIPIENT !== "suruchii.cse@gmail.com" ||
-      !/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(env.VERIFIED_SENDER_EMAIL ?? "")) return reply(503);
+  if (!ip || !/^[a-f0-9]{64}$/.test(env.MAIL_SECRET) ||
+      !/^[a-f0-9]{64}$/.test(env.CLIENT_HASH_SECRET) || env.MAIL_SECRET === env.CLIENT_HASH_SECRET ||
+      !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.MAIL_URL)) return reply(503);
   try {
     const nonce = await readNonce(request);
     if (!nonce) return reply(400);
