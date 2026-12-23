@@ -4,14 +4,14 @@
 
 An interactive developer portfolio presenting my engineering journey, AI agents, full-stack applications and technical experience through a three-dimensional digital library.
 
-[Featured projects](#featured-projects) · [Architecture](#system-architecture) · [Run locally](#local-installation) · [Contact](#author)
+**[Live Portfolio ↗](https://suruchii-22.github.io/)** · [Featured projects](#featured-projects) · [Architecture](#system-architecture) · [Run locally](#local-installation) · [Contact](#author)
 
 [![React](https://img.shields.io/badge/React-19-253343?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Three.js](https://img.shields.io/badge/Three.js-r165-222222?logo=threedotjs)](https://threejs.org/)
 [![Hairline](https://img.shields.io/badge/Hairline-SVG-975031)](https://github.com/lucasmarkes/hairline)
 [![Vite](https://img.shields.io/badge/Vite-8-5742A8?logo=vite&logoColor=white)](https://vite.dev/)
-[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Actions-282A31?logo=github)](.github/workflows/deploy.yml)
+[![Deploy portfolio](https://github.com/Suruchii-22/Suruchii-22.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/Suruchii-22/Suruchii-22.github.io/actions/workflows/deploy.yml)
 
 ![Desktop homepage with seven illustrated books on the interactive shelf](docs/images/portfolio-home.webp)
 
@@ -198,6 +198,7 @@ Open the address printed by Vite. Try `/#work`, `/#atlasai` and `/studies/`. Has
 | `npm run build` | Generate the shelf and build both site entries into `dist/` |
 | `npx vite preview` | Inspect the standard production build locally |
 
+[GitHub Pages deployment and recovery guide](docs/DEPLOYMENT.md)
 
 ## Author
 
