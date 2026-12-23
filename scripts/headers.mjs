@@ -3,6 +3,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const shelfPath = "/landing-pages/complete-shelf-v2.html";
+export const workerOrigin = process.env.RESUME_WORKER_ORIGIN || "";
+if (workerOrigin && !/^https:\/\/portfolio-resume\.[a-z0-9-]+\.workers\.dev$/.test(workerOrigin))
+	throw Error("Expected the approved portfolio-resume Worker HTTPS origin");
 
 function policies(dir) {
 	const html = readFileSync(join(dir, shelfPath), "utf8").replaceAll(
@@ -28,7 +31,7 @@ function policies(dir) {
 				"frame-ancestors 'self'",
 				"frame-src 'self'",
 				"form-action 'none'",
-				"connect-src 'self'",
+				["connect-src 'self'", workerOrigin].filter(Boolean).join(" "),
 				"media-src 'none'",
 				"worker-src 'none'",
 				"img-src 'self' data:",

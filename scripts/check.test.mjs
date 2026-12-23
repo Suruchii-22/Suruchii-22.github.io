@@ -20,8 +20,11 @@ test("archived HTML matches the installed ThreeUI release byte for byte", () => 
 });
 test("resume is the approved source PDF", () => {
 	const pdf = readFileSync("public/resume/Suruchi_Resume.pdf");
+	const version = createHash("sha256").update(pdf).digest("hex").slice(0, 12);
+	for (const path of ["index.html", "src/chapters.tsx"])
+		assert.ok(readFileSync(path, "utf8").includes(`/resume/Suruchi_Resume.pdf?v=${version}"`));
 	assert.equal(
 		createHash("sha256").update(pdf).digest("hex"),
-		"57cea09ecda0cd5c8bc09917b397d4e492601d26a1159f313065bd869ca60962",
+		"bc13d4aea0656a33b4363a24cb24effd60a0235e9def8efd2a4460a88c8c0f44",
 	);
 });

@@ -1,9 +1,19 @@
 import { useState } from "react";
+import { notifyDownload } from "./resume";
 const github = "https://github.com/Suruchii-22";
 const email = "suruchii.cse@gmail.com";
 export function Resume({ short = false }) {
 	return (
-		<a href="/resume/Suruchi_Resume.pdf" download>
+		<a
+			href="/resume/Suruchi_Resume.pdf?v=bc13d4aea065"
+			download="Suruchi_Resume.pdf"
+			onClick={notifyDownload}
+			title={
+				import.meta.env.RESUME_WORKER_ORIGIN
+					? "Download requests notify Suruchi by email. No visitor details are emailed."
+					: undefined
+			}
+		>
 			{short ? "Resume" : "Download Resume"} ↓
 		</a>
 	);

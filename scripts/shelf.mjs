@@ -272,6 +272,40 @@ swap(
 	"async function initialize() {",
 	"let disposed = false;\n    async function initialize() {",
 );
+// Fetch the frame alongside the hero, but wait for the actual letter animations
+// before allocating GPU resources. Standalone and reduced-motion loads skip this.
+swap(
+	'await document.fonts.load("600 82px Inter");',
+	'await Promise.allSettled([document.fonts.load("600 82px Inter"), coverReady]);',
+);
+swap("const woodTexturePromise =", "const coverReady = coverAtlasImage.decode();\n      const woodTexturePromise =");
+swap(
+	"await coverAtlasImage.decode();",
+	`const hero = window.frameElement?.ownerDocument.querySelector(".name-entrance");
+        // React replaces the animated heading after all letters settle. Yield
+        // through that commit so the first GPU draw cannot delay the swap.
+        while (!disposed && hero?.isConnected) await new Promise(requestAnimationFrame);
+        await coverReady;`,
+);
+// Each volume has eight printed faces. Keep the original geometry and paper,
+// and generate the book-specific maps once, before its cover can move.
+swap(
+	"const interiorPageTextures = makeInteriorPageTextures(book);",
+	"const interiorPageTextures = Array(8).fill(paperFaceTexture);",
+);
+swap(
+	"        interiorPageTextures,",
+	`        interiorPageTextures,
+        preparePages() {
+          if (interiorPageTextures[0] !== paperFaceTexture) return;
+          makeInteriorPageTextures(book).forEach((texture, i) => {
+            interiorPageTextures[i] = texture;
+            interiorPageMaterials[i].map = texture;
+          });
+        },`,
+);
+swap("hoveredIndex = index;", "hoveredIndex = index; if (index >= 0) bookRigs[index].preparePages();");
+swap("activeBook = bookRigs[selectedIndex];", "activeBook = bookRigs[selectedIndex]; activeBook.preparePages();");
 swap(
 	"renderer = new THREE.WebGLRenderer({",
 	"if (disposed) return;\n        renderer = new THREE.WebGLRenderer({",

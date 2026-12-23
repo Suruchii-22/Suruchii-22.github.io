@@ -39,3 +39,6 @@ SECURITY_CHECKLIST.md
 DEPLOYMENT_SECURITY.md
 SECURITY_MAINTENANCE.md
 studies/README.md
+.dev.vars*
+!.dev.vars.example
+.wrangler/

@@ -1,0 +1,4 @@
+RESEND_API_KEY=replace-with-sending-only-key
+VERIFIED_SENDER_EMAIL=sender@example.invalid
+NOTIFICATION_RECIPIENT=owner@example.invalid
+CLIENT_HASH_SECRET=replace-with-random-secret

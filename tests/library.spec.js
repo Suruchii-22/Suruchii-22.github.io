@@ -105,6 +105,17 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 		if (m.type() === "error") errors.push(m.text());
 	});
 	await page.setViewportSize({ width: 1440, height: 1000 });
+	// Record the DOM commit in-page, even if a software GPU draw delays
+	// Playwright's next cross-process poll.
+	await page.addInitScript(() => {
+		const observer = new MutationObserver(() => {
+			if (document.querySelector(".hero h1:not(.name-entrance)")?.textContent === "Suruchi") {
+				performance.mark("name-settled");
+				observer.disconnect();
+			}
+		});
+		observer.observe(document, { subtree: true, childList: true });
+	});
 	const response = await page.goto("/");
 	const headers = response.headers();
 	expect(headers["content-security-policy"]).toContain(
@@ -113,6 +124,10 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	expect(headers["content-security-policy"]).toContain("'sha256-");
 	expect(headers["x-content-type-options"]).toBe("nosniff");
 	expect(headers["permissions-policy"]).toContain("camera=()");
+	const frame = page.frameLocator("iframe");
+	const ready = frame.locator(".webgl-ready");
+	await expect(ready).toHaveCount(1, { timeout: 100000 });
+	expect(await page.evaluate(() => performance.getEntriesByName("name-settled")[0]?.startTime)).toBeLessThan(15000);
 	await expect(page.locator(".hero h1")).toHaveText("Suruchi");
 	await expect(page.locator(".hero h2")).toHaveCount(0);
 	await expect(page.locator(".brand")).toHaveText(
@@ -121,9 +136,6 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	await expect(page.locator(".eyebrow")).toHaveText(
 		"Open to Engineering & Business Development Opportunities",
 	);
-	const frame = page.frameLocator("iframe");
-	const ready = frame.locator(".webgl-ready");
-	await expect(ready).toHaveCount(1, { timeout: 100000 });
 	await page.evaluate(() => {
 		const source = document.querySelector("iframe").contentWindow;
 		for (const [origin, sender, data] of [
@@ -298,7 +310,11 @@ test("seven chapters, responsive index, download, a11y and navigation cleanup", 
 	}
 	const download = page.waitForEvent("download");
 	await page.locator("nav [download]").click();
-	expect((await download).suggestedFilename()).toBe("Suruchi_Resume.pdf");
+	const file = await download;
+	expect(file.suggestedFilename()).toBe("Suruchi_Resume.pdf");
+	expect(readFileSync(await file.path()).equals(
+		readFileSync("public/resume/Suruchi_Resume.pdf"),
+	)).toBe(true);
 });
 test("touch, reduced motion and no WebGL", async ({ browser }) => {
 	const page = await browser.newPage({

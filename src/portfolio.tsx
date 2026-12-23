@@ -83,7 +83,7 @@ function Home({ enter }: { enter: boolean }) {
 			</div>
 			<OptionalMedia>
 				<Suspense fallback={reservedShelf}>
-					{moving ? reservedShelf : <Scene />}
+					<Scene />
 				</Suspense>
 			</OptionalMedia>
 			<Index />

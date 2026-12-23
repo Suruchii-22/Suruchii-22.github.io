@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   build:
+    env:
+      RESUME_WORKER_ORIGIN: ${{ vars.RESUME_WORKER_ORIGIN }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -30,7 +32,7 @@ jobs:
       - run: npm audit --audit-level=moderate
       - run: npm run lint
       - run: npm run typecheck
-      - run: node --test scripts/check.test.mjs
+      - run: node --test scripts/check.test.mjs worker/notify.test.mjs
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm test
       - run: npm run build
