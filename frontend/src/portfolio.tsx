@@ -1,18 +1,18 @@
 import {
 	lazy,
 	Suspense,
-	useCallback,
+	useRef,
 	useEffect,
 	useState,
 	Component,
 	type ReactNode,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { ShieldCheck } from "lucide-react";
+import { ShieldUser } from "lucide-react";
 import "@fontsource-variable/inter";
 import volumes from "./volumes.json";
 import { chapters, Resume } from "./chapters";
-import { HeroName } from "./HeroName";
+import { Cover } from "./Cover";
 import "./library.css";
 
 const Projects = lazy(() => import("./Projects"));
@@ -30,27 +30,22 @@ class OptionalMedia extends Component<{ children: ReactNode }> {
 function Header() {
 	return (
 		<header className="mast">
-			<a className="brand" href="#shelf">
-				Agentic AI &amp; Full-Stack Developer<span>.</span>
-			</a>
 			<nav aria-label="Main">
-				<a href="#work">Work</a>
+				<a href="#shelf">Projects</a>
 				<a href="#experience">Experience</a>
-				<a href="#engineer">About</a>
+
 				<Resume short />
 				<a href="#contact">Contact</a>
-				{import.meta.env.PROJECTS_WORKER_ORIGIN && (
-					<a
-						className="admin-link"
-						href="/admin/"
-						aria-label="Admin login"
-						title="Admin login"
-						referrerPolicy="no-referrer"
-					>
-						<ShieldCheck size={18} aria-hidden="true" />
-						<span>Admin</span>
-					</a>
-				)}
+
+				<a
+					className="admin-link"
+					href="/admin/"
+					aria-label="Admin Login"
+					referrerPolicy="no-referrer"
+				>
+					<ShieldUser size={24} aria-hidden="true" />
+					<span role="tooltip">Admin Login</span>
+				</a>
 			</nav>
 		</header>
 	);
@@ -73,33 +68,37 @@ function Index() {
 	);
 }
 function Home({ enter }: { enter: boolean }) {
-	const [moving, setMoving] = useState(
-		() => enter && !matchMedia("(prefers-reduced-motion: reduce)").matches,
-	);
-	const settle = useCallback(() => setMoving(false), []);
+	const shelf = useRef<HTMLDivElement>(null);
+	const [near, setNear] = useState(location.hash === "#shelf");
+	useEffect(() => {
+		if (near || !shelf.current) return;
+		const prepare = () => {
+			if (
+				shelf.current &&
+				shelf.current.getBoundingClientRect().top < innerHeight + 180
+			)
+				setNear(true);
+		};
+		window.addEventListener("scroll", prepare, { passive: true });
+		return () => {
+			window.removeEventListener("scroll", prepare);
+		};
+	}, [near]);
 	const reservedShelf = <div className="shader-frame" />;
 	return (
 		<>
-			<div className="hero">
-				<div>
-					<div className="eyebrow">
-						Open to Engineering &amp; Business Development Opportunities
-					</div>
-					{moving ? <HeroName onSettled={settle} /> : <h1>Suruchi</h1>}
-				</div>
-				<div className="actions">
-					<a className="button" href="#work">
-						Explore My Work ↓
-					</a>
-					<Resume />
-					<a href="#contact">Get in Touch</a>
-				</div>
+			<Cover enter={enter} />
+			<div id="shelf" ref={shelf}>
+				{near ? (
+					<OptionalMedia>
+						<Suspense fallback={reservedShelf}>
+							<Scene />
+						</Suspense>
+					</OptionalMedia>
+				) : (
+					reservedShelf
+				)}
 			</div>
-			<OptionalMedia>
-				<Suspense fallback={reservedShelf}>
-					<Scene />
-				</Suspense>
-			</OptionalMedia>
 			<Index />
 		</>
 	);
@@ -149,14 +148,14 @@ function App() {
 	const [hash, change] = useState(location.hash);
 	const index = volumes.findIndex((v) => `#${v.id}` === hash);
 	const home = index < 0 && hash !== "#work";
-	const [enter, setEnter] = useState(home);
+	const [enter, setEnter] = useState(home && !hash);
 	useEffect(() => {
 		function navigate() {
 			if (location.hash && location.hash !== "#shelf") setEnter(false);
 			change(location.hash);
 		}
 		function key(event: KeyboardEvent) {
-			if (event.key === "Escape" && location.hash !== "#shelf")
+			if (!home && event.key === "Escape" && location.hash !== "#shelf")
 				location.hash = "shelf";
 		}
 		window.addEventListener("hashchange", navigate);
@@ -165,14 +164,15 @@ function App() {
 			window.removeEventListener("hashchange", navigate);
 			window.removeEventListener("keydown", key);
 		};
-	}, []);
+	}, [home]);
 	useEffect(() => {
 		document.title =
 			(home ? "" : `${volumes[index]?.title ?? "Work"} — `) +
 			"Suruchi | Agentic AI & Full-Stack Developer";
-		window.scrollTo(0, 0);
+		if (hash === "#shelf") document.getElementById("shelf")?.scrollIntoView();
+		else window.scrollTo(0, 0);
 		document.querySelector("main")?.focus({ preventScroll: true });
-	}, [home, index]);
+	}, [home, index, hash]);
 	return (
 		<>
 			<Header />

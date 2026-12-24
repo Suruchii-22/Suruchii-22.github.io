@@ -49,7 +49,7 @@ export default defineConfig({
 			input: [
 				"index.html",
 				"studies/index.html",
-				...(projectsOrigin ? ["admin/index.html"] : []),
+				"admin/index.html",
 			],
 		},
 	},

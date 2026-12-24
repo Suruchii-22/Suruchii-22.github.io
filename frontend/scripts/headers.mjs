@@ -24,8 +24,8 @@ export function adminPolicy(origin) {
 		"script-src 'self'",
 		"style-src 'self'",
 		"img-src 'self'",
-		"frame-src " + origin,
-		"form-action " + origin,
+		"frame-src " + (origin || "'none'"),
+		"form-action " + (origin || "'none'"),
 	].join("; ");
 }
 
@@ -40,7 +40,10 @@ function policies(dir) {
 		),
 	];
 	if (scripts.length !== 2) throw Error("Unexpected shelf script set");
-	const hashes = scripts.map(
+	const paper = readFileSync("generated/paper.html", "utf8");
+	const inline = [...paper.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+	if (inline.length !== 2) throw Error("Unexpected paper script set");
+	const hashes = [...scripts, ...inline].map(
 		([, source]) =>
 			`'sha256-${createHash("sha256").update(source).digest("base64")}'`,
 	);
@@ -95,10 +98,7 @@ export function portfolioHeaders() {
 					for (const [key, value] of Object.entries(headers))
 						res.setHeader(key, value);
 				}
-				if (
-					projectsOrigin &&
-					req.url.split("?")[0].match(/^\/admin\/(index\.html)?$/)
-				)
+				if (req.url.split("?")[0].match(/^\/admin\/(index\.html)?$/))
 					res.setHeader(
 						"Content-Security-Policy",
 						adminPolicy(projectsOrigin) + "; frame-ancestors 'none'",

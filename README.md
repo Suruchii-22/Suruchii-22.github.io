@@ -8,7 +8,7 @@ Seven books tell the story of my work in agentic AI and full-stack engineering. 
 
 ## Preview
 
-![Suruchi’s portfolio homepage and seven illustrated books](docs/images/portfolio-home.webp)
+![Suruchi’s interactive paper and portrait](docs/images/portfolio-home.webp)
 
 ## Key features
 
@@ -20,7 +20,7 @@ Seven books tell the story of my work in agentic AI and full-stack engineering. 
 
 ## Technology stack
 
-React 19, TypeScript, Vite 8 and CSS power the site. ThreeUI Community uses Three.js r165 and WebGL. Hairline provides the interactive SVGs. The backend uses Cloudflare Workers, D1, a SQLite-backed Durable Object and Google Apps Script MailApp.
+React 19, TypeScript, Vite 8 and CSS power the site. [ThreeUI paper](docs/PAPER.md) runs Three.js r149 in a sandbox. The bookshelf retains r165. Hairline provides the interactive SVGs. The backend uses Cloudflare Workers, D1, a SQLite-backed Durable Object and Google Apps Script MailApp.
 
 ## Project management and alerts
 

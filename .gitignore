@@ -50,3 +50,5 @@ client_secret*.json
 credentials.json
 .clasp.json
 .clasprc.json
+
+/frontend/generated/

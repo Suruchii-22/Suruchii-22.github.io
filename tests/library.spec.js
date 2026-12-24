@@ -28,65 +28,59 @@ test("public files and response policies", async ({ request }) => {
 		} else expect(h["content-type"]).toContain("text/html");
 	}
 });
-test("name settles once per load and stays still on return", async ({
+test("paper texture, interaction, greeting and navigation", async ({
 	page,
 }) => {
-	// Isolate the heading from WebGL startup while measuring its motion.
-	await page.route("**/complete-shelf-v2.html", (route) =>
-		route.fulfill({ body: "", contentType: "text/html" }),
-	);
-	await page.addInitScript(() => {
-		window.entrance = [];
-		document.addEventListener("animationstart", (event) => {
-			if (event.animationName !== "enter-letter") return;
-			const letter = event.target;
-			const [animation] = letter.getAnimations();
-			const { duration, delay } = animation.effect.getTiming();
-			const [first] = animation.effect.getKeyframes();
-			window.entrance.push({
-				letter: letter.textContent,
-				duration,
-				delay,
-				start: first.transform,
-				heading: letter.closest("h1").getBoundingClientRect().toJSON(),
-				overflow: document.documentElement.scrollWidth > innerWidth,
-			});
-		});
-	});
 	await page.goto("/");
-	const name = page.locator(".hero h1");
-	for (const width of widths) {
-		await page.setViewportSize({ width, height: 900 });
-		await page.reload();
-		await expect(name).toHaveAccessibleName("Suruchi");
-		await expect(name).toHaveText("Suruchi");
-		const motion = await page.evaluate(() => window.entrance);
-		expect(motion.map((m) => m.letter).join("")).toBe("Suruchi");
-		expect(new Set(motion.map((m) => m.start)).size).toBe(7);
-		const final = await name.evaluate((el) =>
-			el.getBoundingClientRect().toJSON(),
-		);
-		for (const [i, letter] of motion.entries()) {
-			expect(letter).toMatchObject({
-				duration: 1000,
-				delay: 50 + 75 * i,
-				overflow: false,
-				heading: final,
-			});
-		}
-		await expect(name).toHaveCSS("transform", "none");
-		const settled = await name.screenshot();
-		await page.locator('nav a[href="#engineer"]').click();
-		await page.locator(".brand").click();
-		await expect(name).toHaveText("Suruchi");
-		expect((await name.screenshot()).equals(settled)).toBe(true);
-		expect(await page.evaluate(() => window.entrance.length)).toBe(7);
+	await expect(page.locator(".three-d-paper")).toHaveAttribute(
+		"data-state",
+		"ready",
+		{ timeout: 45000 },
+	);
+	await expect(page.locator("h1")).toHaveText("Suruchi");
+	await expect(page.locator("nav a")).toHaveText([
+		"Projects",
+		"Experience",
+		"Resume ↓",
+		"Contact",
+		"Admin Login",
+	]);
+	await expect(page.locator("#shelf iframe")).toHaveCount(0);
+	const paper = page.locator(".print iframe");
+	const frame = await (await paper.elementHandle()).contentFrame();
+	expect(await frame.evaluate(() => window.THREE.REVISION)).toBe("149");
+	await frame.waitForFunction(() => window.__sheet.state().intro > 0.95);
+	const version = await frame.evaluate(() => window.__sheet.mat.map.version);
+	expect(version).toBeGreaterThan(1);
+	const rect = await paper.boundingBox();
+	const x = rect.x + rect.width / 2,
+		y = rect.y + rect.height / 2;
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x + 65, y + 10, { steps: 5 });
+	await page.mouse.up();
+	expect(
+		await frame.evaluate(() => window.__sheet.state().dragYaw),
+	).toBeGreaterThan(0.1);
+	expect(await frame.evaluate(() => window.__sheet.mat.map.version)).toBe(
+		version,
+	);
+	const photo = page.locator(".portrait");
+	await photo.hover({ position: { x: 200, y: 75 } });
+	await expect(page.getByRole("status")).toHaveText("Hello! 👋");
+	await page.mouse.move(0, 0);
+	await photo.press("Enter");
+	await expect(page.locator(".greeting")).toBeVisible();
+	await photo.press("Escape");
+	await expect(page.locator(".greeting")).toHaveCount(0);
+	for (const width of [...widths, 430]) {
+		await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBe(width);
 	}
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.reload();
-	await expect(name).toHaveText("Suruchi");
-	await expect(page.locator(".initial-letter")).toHaveCount(0);
-	expect(await page.evaluate(() => window.entrance)).toEqual([]);
+	await page.locator(".admin-link").click();
+	await expect(page).toHaveURL(/\/admin\/$/);
 });
 test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff", async ({
 	page,
@@ -105,18 +99,8 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 		if (m.type() === "error") errors.push(m.text());
 	});
 	await page.setViewportSize({ width: 1440, height: 1000 });
-	// Record the DOM commit in-page, even if a software GPU draw delays
-	// Playwright's next cross-process poll.
-	await page.addInitScript(() => {
-		const observer = new MutationObserver(() => {
-			if (document.querySelector(".hero h1:not(.name-entrance)")?.textContent === "Suruchi") {
-				performance.mark("name-settled");
-				observer.disconnect();
-			}
-		});
-		observer.observe(document, { subtree: true, childList: true });
-	});
 	const response = await page.goto("/");
+	await page.locator('nav a[href="#shelf"]').click();
 	const headers = response.headers();
 	expect(headers["content-security-policy"]).toContain(
 		"frame-ancestors 'self'",
@@ -124,20 +108,11 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 	expect(headers["content-security-policy"]).toContain("'sha256-");
 	expect(headers["x-content-type-options"]).toBe("nosniff");
 	expect(headers["permissions-policy"]).toContain("camera=()");
-	const frame = page.frameLocator("iframe");
+	const frame = page.frameLocator("#shelf iframe");
 	const ready = frame.locator(".webgl-ready");
 	await expect(ready).toHaveCount(1, { timeout: 100000 });
-	expect(await page.evaluate(() => performance.getEntriesByName("name-settled")[0]?.startTime)).toBeLessThan(15000);
-	await expect(page.locator(".hero h1")).toHaveText("Suruchi");
-	await expect(page.locator(".hero h2")).toHaveCount(0);
-	await expect(page.locator(".brand")).toHaveText(
-		"Agentic AI & Full-Stack Developer.",
-	);
-	await expect(page.locator(".eyebrow")).toHaveText(
-		"Open to Engineering & Business Development Opportunities",
-	);
 	await page.evaluate(() => {
-		const source = document.querySelector("iframe").contentWindow;
+		const source = document.querySelector("#shelf iframe").contentWindow;
 		for (const [origin, sender, data] of [
 			["https://invalid.example", source, { chapter: "contact" }],
 			[location.origin, window, { chapter: "contact" }],
@@ -148,7 +123,7 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 				new MessageEvent("message", { origin, source: sender, data }),
 			);
 	});
-	expect(new URL(page.url()).hash).toBe("");
+	expect(new URL(page.url()).hash).toBe("#shelf");
 	await expect(frame.locator(".editorial-identity strong")).toHaveText(
 		"Suruchi's Library",
 	);
@@ -211,7 +186,7 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 		const width = [1440, 1024, 768, 375, 390, 320, 1440][i];
 		await page.setViewportSize({ width, height: 900 });
 		await page
-			.locator("iframe")
+			.locator("#shelf iframe")
 			.evaluate((el) => el.scrollIntoView({ block: "center" }));
 		const marker = frame.locator("#markers button").nth(i);
 		console.log("Inspecting", v.title, width, await marker.boundingBox());
@@ -244,12 +219,15 @@ test("shelf rendering, wheel, keyboard, orbit, pages, close and chapter handoff"
 		});
 	}
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.locator("iframe").scrollIntoViewIfNeeded();
+	await page.locator("#shelf iframe").scrollIntoViewIfNeeded();
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await frame.locator("#markers button").nth(2).click({ timeout: 90000 });
-	await expect(frame.locator("#selection-title")).toHaveText("Weather AI Agent", {
-		timeout: 60000,
-	});
+	await expect(frame.locator("#selection-title")).toHaveText(
+		"Weather AI Agent",
+		{
+			timeout: 60000,
+		},
+	);
 	if (!process.env.CI)
 		await page.screenshot({ path: "reports/mobile.png", fullPage: true });
 	await frame.locator("#inspect").click({ timeout: 60000 });
@@ -312,9 +290,11 @@ test("seven chapters, responsive index, download, a11y and navigation cleanup", 
 	await page.locator("nav [download]").click();
 	const file = await download;
 	expect(file.suggestedFilename()).toBe("Suruchi_Resume.pdf");
-	expect(readFileSync(await file.path()).equals(
-		readFileSync("frontend/public/resume/Suruchi_Resume.pdf"),
-	)).toBe(true);
+	expect(
+		readFileSync(await file.path()).equals(
+			readFileSync("frontend/public/resume/Suruchi_Resume.pdf"),
+		),
+	).toBe(true);
 });
 test("touch, reduced motion and no WebGL", async ({ browser }) => {
 	const page = await browser.newPage({
@@ -331,6 +311,10 @@ test("touch, reduced motion and no WebGL", async ({ browser }) => {
 		};
 	});
 	await page.goto("http://127.0.0.1:4274/");
+	await page.locator(".portrait").tap({ position: { x: 145, y: 60 } });
+	await expect(page.locator(".greeting")).toBeVisible();
+	await expect(page.locator(".paper-copy")).toBeVisible();
+	await page.locator(".discover").tap();
 	await expect(page.locator(".notice")).toBeVisible({ timeout: 25000 });
 	await page.locator(".index a").nth(1).tap();
 	await expect(page.locator("figure svg")).toHaveCSS("pointer-events", "none");

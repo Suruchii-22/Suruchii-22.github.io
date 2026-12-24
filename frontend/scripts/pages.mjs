@@ -17,7 +17,7 @@ assert(header?.includes("script-src 'self' 'sha256-"));
 // Pages ignores _headers. Meta cannot enforce frame-ancestors.
 const policy = header.replace("frame-ancestors 'self'; ", "");
 const admin = existsSync(root + "admin/index.html") ? ["admin/index.html"] : [];
-if (admin.length) assert(projectsOrigin);
+
 for (const file of [
 	...admin,
 	"index.html",
@@ -72,7 +72,7 @@ visit("public/", (path) => allowed.add(path));
 visit(root, (path) => {
 	assert(
 		allowed.has(path) ||
-			/^assets\/[\w.-]+-[\w-]{8}\.(?:js|css|woff2)$/.test(path),
+			/^assets\/[\w.-]+-[\w-]{8}\.(?:js|css|woff2|webp)$/.test(path),
 		"Unexpected Pages artifact",
 	);
 	if (path.endsWith(".html")) {

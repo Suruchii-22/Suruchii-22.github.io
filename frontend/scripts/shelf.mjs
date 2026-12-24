@@ -1,3 +1,4 @@
+import "./paper.mjs";
 import {
 	readFileSync,
 	writeFileSync,
@@ -272,8 +273,7 @@ swap(
 	"async function initialize() {",
 	"let disposed = false;\n    async function initialize() {",
 );
-// Fetch the frame alongside the hero, but wait for the actual letter animations
-// before allocating GPU resources. Standalone and reduced-motion loads skip this.
+// Start decoding cover art as soon as the lazy shelf mounts.
 swap(
 	'await document.fonts.load("600 82px Inter");',
 	'await Promise.allSettled([document.fonts.load("600 82px Inter"), coverReady]);',
@@ -281,11 +281,7 @@ swap(
 swap("const woodTexturePromise =", "const coverReady = coverAtlasImage.decode();\n      const woodTexturePromise =");
 swap(
 	"await coverAtlasImage.decode();",
-	`const hero = window.frameElement?.ownerDocument.querySelector(".name-entrance");
-        // React replaces the animated heading after all letters settle. Yield
-        // through that commit so the first GPU draw cannot delay the swap.
-        while (!disposed && hero?.isConnected) await new Promise(requestAnimationFrame);
-        await coverReady;`,
+	"await coverReady;",
 );
 // Each volume has eight printed faces. Keep the original geometry and paper,
 // and generate the book-specific maps once, before its cover can move.

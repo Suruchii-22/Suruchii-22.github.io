@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "pretypecheck": "node scripts/paper.mjs",
     "typecheck": "tsc",
     "predev": "node scripts/shelf.mjs",
     "prebuild": "node scripts/shelf.mjs",
