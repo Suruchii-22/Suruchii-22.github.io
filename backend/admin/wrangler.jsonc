@@ -6,6 +6,6 @@
   "vars":{"ADMIN_ORIGIN":"https://portfolio-admin.suruchii-cse.workers.dev"},
   "preview_urls":false,
   "observability":{"enabled":false},
-  "assets":{"directory":"./ui","binding":"ASSETS","run_worker_first":true,"html_handling":"none"},
+  "assets":{"directory":"../../frontend/admin/dashboard","binding":"ASSETS","run_worker_first":true,"html_handling":"none"},
   "d1_databases":[{"binding":"DB","database_name":"portfolio-projects","database_id":"1ebbde4b-c22c-43fb-b17f-1fc9aadc8a25"}]
 }

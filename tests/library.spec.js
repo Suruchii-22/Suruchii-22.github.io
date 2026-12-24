@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import volumes from "../src/volumes.json" with { type: "json" };
+import volumes from "../frontend/src/volumes.json" with { type: "json" };
 import { readFileSync } from "node:fs";
 const widths = [320, 375, 390, 768, 1024, 1440, 1920];
 test.use({ hasTouch: true });
@@ -23,7 +23,7 @@ test("public files and response policies", async ({ request }) => {
 		if (path.endsWith(".pdf")) {
 			expect(h["content-type"]).toContain("application/pdf");
 			expect(
-				(await response.body()).equals(readFileSync(`public${path}`)),
+				(await response.body()).equals(readFileSync(`frontend/public${path}`)),
 			).toBe(true);
 		} else expect(h["content-type"]).toContain("text/html");
 	}
@@ -313,7 +313,7 @@ test("seven chapters, responsive index, download, a11y and navigation cleanup", 
 	const file = await download;
 	expect(file.suggestedFilename()).toBe("Suruchi_Resume.pdf");
 	expect(readFileSync(await file.path()).equals(
-		readFileSync("public/resume/Suruchi_Resume.pdf"),
+		readFileSync("frontend/public/resume/Suruchi_Resume.pdf"),
 	)).toBe(true);
 });
 test("touch, reduced motion and no WebGL", async ({ browser }) => {

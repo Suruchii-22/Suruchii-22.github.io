@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { fixture } from "../admin/fixture.mjs";
-import worker from "../admin/index.mjs";
+import { fixture } from "../backend/admin/fixture.mjs";
+import worker from "../backend/admin/index.mjs";
 test("private project dashboard on desktop and mobile", async ({ page }) => {
 	const { env, origin, token, call } = await fixture();
 	await page.route(`${origin}/**`, async (route) => {

@@ -47,7 +47,7 @@ const licenses = [
 	"three",
 	"@fontsource-variable/inter",
 	"@fontsource-variable/manrope",
-].map((name) => name + "\n\n" + read("node_modules/" + name + "/LICENSE"));
+].map((name) => name + "\n\n" + read("../node_modules/" + name + "/LICENSE"));
 licenses.push(
 	read("vendor/threeui/ASSET-LICENSES.md"),
 	read("vendor/threeui/FONT-LICENSES.md"),

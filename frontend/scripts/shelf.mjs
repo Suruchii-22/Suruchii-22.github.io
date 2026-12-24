@@ -44,7 +44,7 @@ function asset(path, dest) {
 	mkdirSync(out + dest.slice(0, dest.lastIndexOf("/") + 1), {
 		recursive: true,
 	});
-	copyFileSync("node_modules/" + path, out + dest);
+	copyFileSync("../node_modules/" + path, out + dest);
 }
 for (const path of [
 	"build/three.module.js",

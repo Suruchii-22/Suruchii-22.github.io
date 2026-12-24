@@ -24,6 +24,8 @@ export default defineConfig({
 				".npmrc",
 				".yarnrc.yml",
 				"**/.git/**",
+				"**/backend/**",
+				"**/admin/dashboard/**",
 				"**/*.md",
 				"**/reports/**",
 				"**/.agents/**",

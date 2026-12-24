@@ -2,35 +2,24 @@
   "name": "portfolio-hairline",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "typecheck": "tsc",
-    "lint": "biome lint src tests index.html admin",
+    "dev": "npm run dev --workspace frontend --",
+    "build": "npm run build --workspace frontend --",
+    "preview": "npm run preview --workspace frontend --",
+    "typecheck": "npm run typecheck --workspace frontend",
+    "lint": "biome lint frontend/src frontend/index.html frontend/admin backend/admin tests",
     "test": "playwright test",
-    "predev": "node scripts/shelf.mjs",
-    "prebuild": "node scripts/shelf.mjs",
-    "baseline": "node scripts/baseline.mjs"
-  },
-  "dependencies": {
-    "@designcodeio/threeui": "1.2.0",
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource-variable/manrope": "^5.3.2",
-    "@lucasmarkes/hairline": "^0.5.1",
-    "jose": "^6.3.1",
-    "lucide-react": "^1.96.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "0.165.0"
+    "test:unit": "npm test --workspaces",
+    "baseline": "npm run baseline --workspace frontend",
+    "pages": "npm run pages --workspace frontend"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.11",
-    "@playwright/test": "^1.66.1",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.165.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.4.5"
+    "@playwright/test": "^1.66.1"
   }
 }

@@ -2,7 +2,7 @@ node_modules/
 dist/
 test-results/
 playwright-report/
-public/landing-pages/
+frontend/public/landing-pages/
 .env
 .env.*
 !.env.example
@@ -33,12 +33,12 @@ Thumbs.db
 *.cer
 *.der
 *.pdf
-!public/resume/Suruchi_Resume.pdf
+!frontend/public/resume/Suruchi_Resume.pdf
 SECURITY_AUDIT.md
 SECURITY_CHECKLIST.md
 DEPLOYMENT_SECURITY.md
 SECURITY_MAINTENANCE.md
-studies/README.md
+frontend/studies/README.md
 .dev.vars*
 !.dev.vars.example
 .wrangler/

@@ -17,7 +17,7 @@ try {
 	);
 	await page.route("https://cdn.jsdelivr.net/npm/three@0.165.0/**", (route) =>
 		route.fulfill({
-			path: "node_modules/three/" + route.request().url().split("0.165.0/")[1],
+			path: "../node_modules/three/" + route.request().url().split("0.165.0/")[1],
 			contentType: "text/javascript",
 			headers: { "access-control-allow-origin": "*" },
 		}),
@@ -27,9 +27,9 @@ try {
 	);
 	await page.goto("https://baseline.test/");
 	await page.waitForSelector(".webgl-ready", { timeout: 90000 });
-	await mkdir("reports", { recursive: true });
+	await mkdir("../reports", { recursive: true });
 	await page.waitForTimeout(1800);
-	await page.screenshot({ path: "reports/baseline.png" });
+	await page.screenshot({ path: "../reports/baseline.png" });
 	console.log(
 		await page.locator("#selection-title").textContent(),
 		await page.locator("#markers button").count(),

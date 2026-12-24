@@ -46,7 +46,23 @@ flowchart LR
   R -. Published projects .-> A
 ```
 
+## Project layout
+
+| Folder | What to edit |
+| --- | --- |
+| `frontend/src/` | Portfolio pages, bookshelf, animations and styles |
+| `frontend/public/` | Résumé and public assets |
+| `frontend/admin/` | Admin entry page and protected dashboard UI |
+| `frontend/scripts/` | Shelf preparation and Pages packaging |
+| `backend/admin/` | Google sign-in, sessions, project API and D1 migrations |
+| `backend/notifications/` | Download Worker, quotas and Google Apps Script mail handler |
+| `tests/` | Browser tests covering both workspaces |
+
+The dashboard UI lives in `frontend/admin/dashboard/`. Only the admin Worker serves these files after checking the session. GitHub Pages receives the public entry page and portfolio assets.
+
 ## Local development
+
+Run commands from the repository root. npm workspaces share one lockfile.
 
 Use Node.js 24 LTS and npm. The local browser suite uses Microsoft Edge.
 
@@ -60,19 +76,19 @@ Open the URL printed by Vite. Run the following checks before publishing.
 ```sh
 npm run lint
 npm run typecheck
-node --test scripts/check.test.mjs worker/notify.test.mjs admin/admin.test.mjs
+npm run test:unit
 npm test
 npm run build
 ```
 
 ## Deployment
 
-Pushes to `main` run [GitHub Actions](https://github.com/Suruchii-22/Suruchii-22.github.io/actions/workflows/deploy.yml). After checks pass, the workflow packages only `dist/` for Pages and verifies the homepage over HTTPS. See [release and recovery](docs/DEPLOYMENT.md).
+Pushes to `main` run [GitHub Actions](https://github.com/Suruchii-22/Suruchii-22.github.io/actions/workflows/deploy.yml). After checks pass, the workflow packages only `frontend/dist/` for Pages and verifies the homepage over HTTPS. See [release and recovery](docs/DEPLOYMENT.md).
 
-For local Worker development, copy `admin/.env.example` to the ignored `admin/.env`. Store production values in Worker secrets. The two Workers deploy separately. Pages enables each integration only after its verified HTTPS origin is configured.
+For local Worker development, copy `backend/admin/.env.example` to the ignored `backend/admin/.env`. Store production values in Worker secrets. The two Workers deploy separately. Pages enables each integration only after its verified HTTPS origin is configured.
 
 ## Author and credits
 
 **Suruchi** · [GitHub](https://github.com/Suruchii-22) · [LinkedIn](https://www.linkedin.com/in/suruchi-cse27/) · [Email](mailto:suruchii.cse@gmail.com)
 
-The bookshelf adapts Meng To’s [ThreeUI Community](https://github.com/MengTo/threeui) with [Three.js](https://threejs.org/). [Hairline](https://github.com/lucasmarkes/hairline) is by Lucas Marques. See the [ThreeUI license](vendor/threeui/LICENSE), [asset terms](vendor/threeui/ASSET-LICENSES.md), [font notices](vendor/threeui/FONT-LICENSES.md), [Lucide](https://lucide.dev/license), [JOSE license](admin/JOSE-LICENSE.txt) and [deployed notices](https://suruchii-22.github.io/notices.txt) for third-party terms.
+The bookshelf adapts Meng To’s [ThreeUI Community](https://github.com/MengTo/threeui) with [Three.js](https://threejs.org/). [Hairline](https://github.com/lucasmarkes/hairline) is by Lucas Marques. See the [ThreeUI license](frontend/vendor/threeui/LICENSE), [asset terms](frontend/vendor/threeui/ASSET-LICENSES.md), [font notices](frontend/vendor/threeui/FONT-LICENSES.md), [Lucide](https://lucide.dev/license), [JOSE license](backend/admin/JOSE-LICENSE.txt) and [deployed notices](https://suruchii-22.github.io/notices.txt) for third-party terms.

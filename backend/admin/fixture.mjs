@@ -59,7 +59,7 @@ export async function fixture() {
 			fetch(url) {
 				const name = new URL(url).pathname.slice(1);
 				return new Response(
-					readFileSync(new URL(`./ui/${name}`, import.meta.url)),
+					readFileSync(new URL(`../../frontend/admin/dashboard/${name}`, import.meta.url)),
 					{
 						headers: {
 							"Content-Type": name.endsWith("css")

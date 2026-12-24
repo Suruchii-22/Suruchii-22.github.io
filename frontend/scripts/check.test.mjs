@@ -15,7 +15,7 @@ test("archived HTML matches the installed ThreeUI release byte for byte", () => 
 	const path = "landing-pages/complete-shelf-v2.html";
 	assert.deepEqual(
 		readFileSync("vendor/threeui/public/" + path),
-		readFileSync("node_modules/@designcodeio/threeui/lib-dist/assets/" + path),
+		readFileSync("../node_modules/@designcodeio/threeui/lib-dist/assets/" + path),
 	);
 });
 test("resume is the approved source PDF", () => {
